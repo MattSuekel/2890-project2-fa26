@@ -1,0 +1,159 @@
+---
+import { Image } from "astro:assets";
+import { getAssetUrl } from "../lib/directus";
+import type { SelectedWorksContent } from "../lib/cms/types";
+import { getProjectUrl } from "../lib/links";
+
+interface Props {
+  content: SelectedWorksContent | null;
+  headingId?: string;
+  blockLabel?: string;
+}
+
+const { content, headingId = "selected-works-heading", blockLabel } = Astro.props;
+const title = content?.title_big ?? "Selected";
+const subtitle = content?.title_small ?? "works";
+
+const images = [
+  {
+    id: content?.image_1,
+    alt: content?.image_1_alt,
+    project: content?.project_1,
+    height: 823,
+    position: "first",
+  },
+  {
+    id: content?.image_2,
+    alt: content?.image_2_alt,
+    project: content?.project_2,
+    height: 511,
+    position: "second",
+  },
+].filter((image): image is typeof image & { id: string } => !!image.id);
+---
+
+<section
+  class="selected-works text-primary"
+  data-content-block
+  tabindex="0"
+  aria-label={blockLabel}
+  aria-labelledby={blockLabel ? undefined : headingId}
+>
+  <header class="selected-works-header">
+    <h2 id={headingId} class="selected-works-heading font-sans font-bold">
+      <span class="selected-works-title uppercase">{title}</span>
+      {subtitle && <span class="selected-works-subtitle font-script font-normal">{subtitle}</span>}
+    </h2>
+  </header>
+
+  {images.length > 0 && (
+    <div class="selected-works-images">
+      {images.map((image, index) => {
+        const href = image.project?.slug ? getProjectUrl(image.project.slug) : undefined;
+        const Wrapper = href ? "a" : "div";
+        const linkLabel =
+          image.project?.title?.trim() || image.alt?.trim() || `selected project ${index + 1}`;
+
+        return (
+          <Wrapper
+            href={href}
+            aria-label={href ? `View ${linkLabel}` : undefined}
+            class={`selected-works-image selected-works-image-${image.position}`}
+          >
+            <Image
+              class="block h-auto w-full object-cover"
+              src={getAssetUrl(image.id)}
+              alt={image.alt ?? ""}
+              width={524}
+              height={image.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </Wrapper>
+        );
+      })}
+    </div>
+  )}
+
+  {content?.text && <p class="selected-works-text font-sans font-normal">{content.text}</p>}
+</section>
+
+<style>
+  .selected-works {
+    margin-inline: var(--page-gutter);
+  }
+
+  .selected-works-header {
+    padding-block-end: clamp(1.5rem, 3.625cqw, 4.5rem);
+  }
+
+  .selected-works-heading {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 0 auto;
+    font-size: var(--heading-md);
+    line-height: normal;
+  }
+
+  .selected-works-title {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .selected-works-subtitle {
+    position: absolute;
+    font-size: clamp(0.875rem, 4.5cqw, 5.5rem);
+    inset-block-start: 1.875em;
+    inset-inline-end: 0.25em;
+    line-height: normal;
+    white-space: nowrap;
+  }
+
+  .selected-works-images {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    width: 88.875%;
+    gap: clamp(1rem, 1.875cqw, 3rem);
+  }
+
+  .selected-works-image-first {
+    grid-column: 1;
+  }
+
+  .selected-works-image-second {
+    grid-column: 2;
+  }
+
+  .selected-works-image-first img {
+    aspect-ratio: 524 / 823;
+  }
+
+  .selected-works-image-second img {
+    aspect-ratio: 524 / 511;
+  }
+
+  a.selected-works-image:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+  }
+
+  .selected-works-text {
+    max-width: 56.75%;
+    margin: clamp(2rem, 6.375cqw, 8rem) 0 0;
+    font-size: clamp(0.875rem, 1.25cqw, 1.5rem);
+    line-height: normal;
+    white-space: pre-line;
+  }
+
+  @media (width < 768px) {
+    .selected-works-images {
+      width: 100%;
+    }
+
+    .selected-works-text {
+      max-width: 100%;
+    }
+  }
+</style>

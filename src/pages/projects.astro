@@ -1,0 +1,24 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Blocks from "../components/Blocks.astro";
+import { getPageBlocks } from "../lib/directus";
+
+const [blocks, homeBlocks] = await Promise.all([
+  getPageBlocks("projects"),
+  getPageBlocks("home", ["cristian_block_footer"]),
+]);
+
+const footer = homeBlocks.find((block) => block.collection === "cristian_block_footer");
+
+const pageBlocks = [
+  ...blocks.filter((block) => block.collection !== "cristian_block_footer"),
+  ...(footer ? [footer] : []),
+];
+---
+
+<Layout
+  title="Projects"
+  description="Graphic design projects and selected images by Cristian Gonzalez."
+>
+  <Blocks blocks={pageBlocks} pageHeading="Projects" />
+</Layout>

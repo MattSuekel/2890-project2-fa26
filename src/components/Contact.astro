@@ -1,0 +1,283 @@
+---
+import { getSiteSettings } from "../lib/directus";
+import type { ContactContent } from "../lib/cms/types";
+import { getContactLinks } from "../lib/links";
+
+interface Props {
+  content: ContactContent | null;
+  headingId?: string;
+  blockLabel?: string;
+}
+
+const { content, headingId = "contact-fields", blockLabel = "Contact details" } = Astro.props;
+const settings = await getSiteSettings();
+const intro = content?.text || "Have a project in mind? Tell me about it";
+const submitLabel = content?.submit_label || "Send message";
+const homeLinkLabel = content?.home_link_label?.trim() || "Back to the good stuff";
+const locationText = content?.location_text?.trim() || "Based in SLC, Utah";
+const { direct, socials } = getContactLinks(settings);
+const fieldId = (name: string) => `${headingId}-${name}`;
+---
+
+<section
+  class="contact text-primary"
+  data-content-block
+  tabindex="0"
+  aria-label={blockLabel}
+  aria-describedby={fieldId("status")}
+>
+  <div class="contact-body">
+    <div class="contact-info font-sans">
+      <p class="contact-intro">{intro}</p>
+
+      {direct.length > 0 && (
+        <div class="contact-direct">
+          <p class="contact-label uppercase">Or say hello directly</p>
+          {direct.map(({ label, url }) => (
+            <a href={url} class="contact-info-link">
+              {label}
+            </a>
+          ))}
+        </div>
+      )}
+
+      {socials.length > 0 && (
+        <ul class="contact-socials" aria-label="Social links">
+          {socials.map(({ label, url }) => (
+            <li>
+              <a class="contact-info-link" href={url} target="_blank" rel="noopener noreferrer">
+                {label}
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+
+    <fieldset class="contact-form m-0 border-0 p-0 font-sans" aria-describedby={fieldId("status")}>
+      <legend class="sr-only">Contact form</legend>
+
+      <div class="contact-field">
+        <label for={fieldId("name")}>
+          <span aria-hidden="true">01</span>Your name
+        </label>
+        <input
+          id={fieldId("name")}
+          name="name"
+          type="text"
+          autocomplete="name"
+          placeholder="First and last name"
+        />
+      </div>
+
+      <div class="contact-field">
+        <label for={fieldId("email")}>
+          <span aria-hidden="true">02</span>Email address
+        </label>
+        <input
+          id={fieldId("email")}
+          name="email"
+          type="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+        />
+      </div>
+
+      <div class="contact-field">
+        <label for={fieldId("message")}>
+          <span aria-hidden="true">03</span>What are you thinking?
+        </label>
+        <textarea
+          id={fieldId("message")}
+          name="message"
+          rows="4"
+          placeholder="Tell me about your project…"
+        ></textarea>
+      </div>
+
+      <button
+        class="contact-submit w-full cursor-pointer border border-primary bg-primary p-6 text-left font-sans font-bold text-background hover:bg-white hover:text-primary focus-visible:bg-white focus-visible:text-primary max-md:p-5"
+        type="button"
+      >
+        {submitLabel}
+      </button>
+
+      <p id={fieldId("status")} class="contact-status"></p>
+    </fieldset>
+  </div>
+
+  <div class="contact-bottom font-sans uppercase">
+    <a href="/" class="contact-info-link">
+      {homeLinkLabel}
+    </a>
+    <span>{locationText}</span>
+  </div>
+  
+</section>
+
+<style>
+  .contact {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3rem, 6cqw, 6rem);
+    margin-inline: var(--page-gutter);
+  }
+
+  .contact-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+    gap: clamp(2rem, 8cqw, 8rem);
+  }
+
+  .contact-form {
+    min-inline-size: 0;
+  }
+
+  .contact-info {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .contact-intro {
+    max-width: 26rem;
+    margin: 0;
+    font-size: clamp(1.25rem, 1.875cqw, 2rem);
+    line-height: 1.4;
+    white-space: pre-line;
+  }
+
+  .contact-direct {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 0.625rem;
+    margin-block-start: 3rem;
+  }
+
+  .contact-label {
+    margin: 0 0 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+
+  .contact-info-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    transition: transform var(--transition-fast);
+  }
+
+  .contact-info-link:hover {
+    transform: translateX(4px);
+  }
+
+  .contact-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    padding: 0;
+    margin: 3rem 0 0;
+    list-style: none;
+  }
+
+  .contact-field {
+    margin-block-end: 2rem;
+  }
+
+  .contact-field label {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-block-end: 1rem;
+    font-size: 1rem;
+  }
+
+  .contact-field label span {
+    font-size: 0.75rem;
+  }
+
+  .contact-field input,
+  .contact-field textarea {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--primary);
+    border-radius: 0;
+    background: transparent;
+    color: var(--primary);
+    padding: 0.5rem 0 1rem;
+    font: inherit;
+    font-size: clamp(1.25rem, 2cqw, 1.75rem);
+    line-height: 1.4;
+  }
+
+  .contact-field textarea {
+    min-height: 9rem;
+    resize: vertical;
+  }
+
+  .contact-field input::placeholder,
+  .contact-field textarea::placeholder {
+    color: var(--primary);
+    opacity: 0.45;
+  }
+
+  .contact-submit {
+    font-size: clamp(1.25rem, 2.5cqw, 2rem);
+  }
+
+  .contact-info-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 5px;
+  }
+
+  .contact-status {
+    min-height: 3rem;
+    margin: 1rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .contact-bottom {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border-top: 1px solid var(--primary);
+    padding-block-start: 1.5rem;
+    margin-block-start: auto;
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-bottom > * {
+    min-width: 0;
+  }
+
+  @media (width < 768px) {
+    .contact-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 3rem;
+    }
+
+    .contact-direct,
+    .contact-socials {
+      margin-block-start: 1.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-info-link {
+      transition: none;
+    }
+
+    .contact-info-link:hover {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,80 @@
+---
+import { Image } from "astro:assets";
+import { getAssetUrl } from "../lib/directus";
+import type { ImageGridContent } from "../lib/cms/types";
+
+interface Props {
+  content: ImageGridContent | null;
+  blockLabel?: string;
+}
+
+const { content, blockLabel = "Portfolio images" } = Astro.props;
+const hasImages =
+  content && (content.full_width_image || content.left_image || content.right_image);
+---
+
+{hasImages && (
+  <section class="image-grid" data-content-block tabindex="0" aria-label={blockLabel}>
+    {content.full_width_image && (
+      <Image
+        class="image-grid-wide block h-auto w-full object-cover"
+        src={getAssetUrl(content.full_width_image)}
+        alt={content.full_width_image_alt ?? ""}
+        width={1206}
+        height={644}
+        loading="lazy"
+        decoding="async"
+      />
+    )}
+
+    {content.left_image && (
+      <Image
+        class="image-grid-portrait image-grid-left block h-auto w-full object-cover"
+        src={getAssetUrl(content.left_image)}
+        alt={content.left_image_alt ?? ""}
+        width={587}
+        height={644}
+        loading="lazy"
+        decoding="async"
+      />
+    )}
+
+    {content.right_image && (
+      <Image
+        class="image-grid-portrait image-grid-right block h-auto w-full object-cover"
+        src={getAssetUrl(content.right_image)}
+        alt={content.right_image_alt ?? ""}
+        width={587}
+        height={644}
+        loading="lazy"
+        decoding="async"
+      />
+    )}
+  </section>
+)}
+
+<style>
+  .image-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--image-gap);
+    margin-inline: var(--page-gutter);
+  }
+
+  .image-grid-wide {
+    grid-column: 1 / -1;
+    aspect-ratio: 1206 / 644;
+  }
+
+  .image-grid-portrait {
+    aspect-ratio: 587 / 644;
+  }
+
+  .image-grid-left {
+    grid-column: 1;
+  }
+
+  .image-grid-right {
+    grid-column: 2;
+  }
+</style>

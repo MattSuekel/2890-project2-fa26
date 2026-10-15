@@ -1,0 +1,86 @@
+---
+import type { HeroContent } from "../lib/cms/types";
+
+interface Props {
+  content: HeroContent | null;
+  headingId?: string;
+  blockLabel?: string;
+  headingLevel?: 1 | 2;
+}
+
+const { content, headingId = "hero-heading", blockLabel, headingLevel = 1 } = Astro.props;
+const Heading = headingLevel === 1 ? "h1" : "h2";
+const firstName = content?.first_name ?? "Cristian";
+const lastName = content?.last_name ?? "gonzalez";
+const statement = content?.statement ?? "Based in SLC UT with 4+ years of experience";
+---
+
+<section
+  class="hero text-primary"
+  data-content-block
+  tabindex="0"
+  aria-label={blockLabel}
+  aria-labelledby={blockLabel ? undefined : headingId}
+>
+  <Heading id={headingId} class="hero-name" aria-label={`${firstName} ${lastName}`.trim()}>
+    <span class="hero-first-name font-display uppercase" aria-hidden="true">
+      {firstName}
+    </span>
+    <span class="hero-last-name font-script text-secondary" aria-hidden="true">
+      {lastName}
+    </span>
+  </Heading>
+
+  {statement && <p class="hero-statement font-sans font-normal uppercase">{statement}</p>}
+</section>
+
+<style>
+  .hero {
+    padding-inline: 1.875cqw;
+  }
+
+  .hero-name {
+    position: relative;
+    width: max-content;
+    margin: 0;
+    font-size: clamp(3rem, 17.5cqw, 28rem);
+    font-weight: 400;
+    line-height: normal;
+  }
+
+  .hero-first-name {
+    display: block;
+  }
+
+  .hero-last-name {
+    position: absolute;
+    inset-inline-start: calc(100% - 0.4em);
+    inset-block-start: 0.925em;
+    font-size: 0.66em;
+    font-weight: 400;
+    line-height: normal;
+    white-space: nowrap;
+  }
+
+  .hero-statement {
+    margin-block-start: 0.75cqw;
+    margin-block-end: 0;
+    margin-inline-start: 1cqw;
+    font-size: clamp(0.75rem, 1.25cqw, 1.5rem);
+    line-height: normal;
+    text-wrap: balance;
+  }
+
+  @media (width < 640px) {
+    .hero {
+      padding-inline: 1.5rem;
+    }
+
+    .hero-statement {
+      max-width: 28rem;
+      margin-block-start: 2rem;
+      margin-inline-start: 0;
+      line-height: 1.5;
+    }
+  }
+</style>

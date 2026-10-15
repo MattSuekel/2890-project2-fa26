@@ -1,0 +1,94 @@
+---
+import "../styles/global.css";
+import Navigation from "../components/Navigation.astro";
+import {
+  getAssetUrl,
+  getDesignerName,
+  getNavigation,
+  getSiteSettings,
+  themeColor,
+} from "../lib/directus";
+
+interface Props {
+  title?: string;
+  description?: string;
+  fillViewport?: boolean;
+}
+
+const isHome = (Astro.url.pathname.replace(/\/+$/, "") || "/") === "/";
+
+const [settings, navigation, designerName] = await Promise.all([
+  getSiteSettings(),
+  getNavigation(),
+  isHome ? undefined : getDesignerName(),
+]);
+
+const {
+  title = settings?.seo_title || settings?.site_name || "Cristian Portfolio",
+  description = settings?.seo_description,
+  fillViewport = false,
+} = Astro.props;
+
+const theme = {
+  "--primary": themeColor(settings?.primary_color),
+  "--secondary": themeColor(settings?.secondary_color),
+  "--tertiary": themeColor(settings?.tertiary_color),
+  "--background": themeColor(settings?.background_color),
+};
+
+const favicon = settings?.favicon ? getAssetUrl(settings.favicon) : null;
+---
+
+<!doctype html>
+<html lang="en" style={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Herr+Von+Muellerhoff&family=Inter:wght@100..900&display=swap" />
+    
+    {favicon ? (
+      <link rel="icon" href={favicon} />
+    ) : (
+      <>
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" href="/favicon.ico" />
+      </>
+    )}
+
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+  </head>
+
+  <body>
+    <a href="#main-content" class="skip-link">
+      Skip to main content
+    </a>
+
+    <div class:list={["site-shell mx-auto w-full max-w-site", { "site-shell-fill": fillViewport }]}>
+      <Navigation items={navigation} designerName={designerName} />
+      <main id="main-content" tabindex="-1">
+        <slot />
+      </main>
+    </div>
+
+    <script src="../scripts/focus.ts"></script>
+  </body>
+</html>
+
+<style>
+  .site-shell-fill {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  .site-shell-fill > main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+</style>

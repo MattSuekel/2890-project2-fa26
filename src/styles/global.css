@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+:root {
+  --primary: #171717;
+  --secondary: #525252;
+  --tertiary: #d4d4d4;
+  --background: #ffffff;
+}
+
+@theme inline {
+  --container-site: 100rem;
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-tertiary: var(--tertiary);
+  --color-background: var(--background);
+
+  --font-sans: "Inter", sans-serif;
+  --font-display: "Anton", sans-serif;
+  --font-script: "Herr Von Muellerhoff", cursive;
+}
+
+.site-shell {
+  --page-gutter: clamp(1.5rem, 2.875cqw, 4rem);
+  --block-gap: clamp(2rem, 5cqw, 6rem);
+  --image-gap: clamp(1rem, 2.5cqw, 4rem);
+  --heading-md: clamp(1.875rem, 10.5cqw, 12.75rem);
+  --heading-lg: clamp(2rem, 11.5cqw, 14rem);
+  --heading-xl: clamp(3rem, 12.5cqw, 15rem);
+  --transition-fast: 180ms ease;
+  container-type: inline-size;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--primary);
+  background: var(--background);
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  transform: translateY(calc(-100% - 2rem));
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+html {
+  scroll-padding-block-start: calc(var(--sticky-header-height, 8rem) + 1rem);
+  scroll-padding-block-end: 1rem;
+}
+
+main :where(a[href], button, input, textarea, select, [tabindex]) {
+  scroll-margin-block: 0.75rem;
+}
+
+[data-content-block]:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -3px;
+}
+
+#main-content:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+@layer base {
+  :where(a[href], button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--background);
+    color: var(--primary);
+    font-family: var(--font-sans);
+  }
+
+  h1,h2,h3,h4,h5,h6 {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+}

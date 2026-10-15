@@ -1,0 +1,38 @@
+---
+import type { StatementContent } from "../lib/cms/types";
+
+interface Props {
+  content: StatementContent | null;
+  blockLabel?: string;
+}
+
+const { content, blockLabel = "Introduction" } = Astro.props;
+
+const text =
+  content?.text ??
+  "Lorem ipsum dolor sit amet consectetur. Erat vitae velit elit tempor in non pellentesque. Varius id maecenas suspendisse consectetur arcu in. Nunc at egestas facilisi eget quam felis ac mollis euismod. Tristique turpis cras pulvinar platea felis nunc eget.";
+---
+
+{text && (
+  <section
+    class="statement font-sans font-normal text-primary"
+    data-content-block
+    tabindex="0"
+    aria-label={blockLabel}
+  >
+    <p>{text}</p>
+  </section>
+)}
+
+<style>
+  .statement {
+    margin-inline: var(--page-gutter);
+    font-size: clamp(1.5rem, 3.75cqw, 4.5rem);
+    line-height: 1.2;
+    white-space: pre-line;
+  }
+
+  .statement p {
+    margin: 0;
+  }
+</style>

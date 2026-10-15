@@ -1,0 +1,208 @@
+---
+import { Image } from "astro:assets";
+import { getImageProps } from "../lib/images";
+import { getAssetUrl } from "../lib/directus";
+import type { ProjectListContent } from "../lib/cms/types";
+import { getProjectUrl } from "../lib/links";
+
+interface Props {
+  content: ProjectListContent;
+  headingId?: string;
+  blockLabel?: string;
+  headingLevel?: 1 | 2;
+}
+
+const { content, headingId = "projects-heading", blockLabel, headingLevel = 1 } = Astro.props;
+const Heading = headingLevel === 1 ? "h1" : "h2";
+const CardHeading = headingLevel === 1 ? "h2" : "h3";
+const heading = content.heading?.trim() || "Projects";
+const tiles = content.items;
+
+const sizes =
+  "(min-width: 1600px) 350px, (min-width: 1440px) 23vw, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, calc(100vw - 3rem)";
+---
+
+<section
+  class="project-list text-primary"
+  data-content-block
+  tabindex="0"
+  aria-label={blockLabel}
+  aria-labelledby={blockLabel ? undefined : headingId}
+>
+  <header class="project-list-header">
+    <Heading id={headingId} class="project-list-title font-sans font-bold uppercase">
+      {heading}
+    </Heading>
+    {content.text?.trim() && <p class="project-list-intro font-sans">{content.text}</p>}
+  </header>
+
+  {tiles.length > 0 ? (
+    <ul class="masonry" aria-label="Projects and selected images" role="list">
+      {tiles.map((tile, index) => (
+        <li class={`masonry-tile masonry-tile-${tile.kind}`}>
+          {tile.kind === "project" ? (
+            <a class="project-card" href={getProjectUrl(tile.project.slug)}>
+              <div
+                class={`project-card-image ${tile.project.cover_image ? "" : "project-card-placeholder"}`}
+              >
+                {tile.project.cover_image ? (
+                  <Image
+                    class="block h-auto w-full"
+                    src={getAssetUrl(tile.project.cover_image.id)}
+                    alt={tile.project.cover_image_alt?.trim() || ""}
+                    {...getImageProps(tile.project.cover_image, 1000, [320, 640, 1000])}
+                    sizes={sizes}
+                    loading={index < 3 ? "eager" : "lazy"}
+                    decoding="async"
+                  />
+                ) : (
+                  <span class="font-display uppercase" aria-hidden="true">
+                    {tile.project.title}
+                  </span>
+                )}
+              </div>
+
+              <div class="project-card-caption font-sans">
+                <CardHeading class="font-sans font-normal">{tile.project.title}</CardHeading>
+                <span class="project-card-cta uppercase">View project</span>
+              </div>
+            </a>
+          ) : (
+            <Image
+              class="block h-auto w-full"
+              src={getAssetUrl(tile.image.id)}
+              alt={tile.image.description?.trim() || ""}
+              {...getImageProps(tile.image, 1000, [320, 640, 1000])}
+              sizes={sizes}
+              loading={index < 3 ? "eager" : "lazy"}
+              decoding="async"
+            />
+          )}
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="project-list-empty font-sans">
+      New work is on its way. <a href="/contact">Get in touch</a> in the meantime.
+    </p>
+  )}
+</section>
+
+<style>
+  .project-list {
+    min-width: 0;
+    margin-inline: var(--page-gutter);
+  }
+  .project-list-header {
+    margin-block-end: clamp(2rem, 4cqw, 5rem);
+  }
+  .project-list-title {
+    margin: 0;
+    font-size: var(--heading-xl);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+    overflow-wrap: anywhere;
+  }
+  .project-list-intro {
+    max-width: 38rem;
+    margin: clamp(1.5rem, 3cqw, 3rem) 0 0 auto;
+    font-size: clamp(1rem, 1.5cqw, 1.5rem);
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .masonry {
+    --tile-gap: clamp(1rem, 1.875cqw, 2rem);
+    columns: 1;
+    column-gap: var(--tile-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .masonry-tile {
+    display: inline-block;
+    vertical-align: top;
+    width: 100%;
+    break-inside: avoid;
+    margin-block-end: var(--tile-gap);
+  }
+  .project-card {
+    display: block;
+    border: 1px solid var(--primary);
+    text-decoration: none;
+  }
+  .project-card-image {
+    overflow: hidden;
+  }
+  .project-card-image :global(img) {
+    transition: transform 220ms ease;
+  }
+  .project-card-caption {
+    padding: 1rem;
+    overflow-wrap: anywhere;
+  }
+  .project-card-caption h2,
+  .project-card-caption h3 {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .project-card-cta {
+    display: block;
+    margin-block-start: 1rem;
+    font-size: 0.75rem;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .project-card:hover .project-card-cta,
+  .project-card:focus-visible .project-card-cta {
+    text-decoration-thickness: 2px;
+  }
+  .project-card:hover :global(img),
+  .project-card:focus-visible :global(img) {
+    transform: scale(1.025);
+  }
+  .project-card:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 4px;
+  }
+  .project-card-placeholder {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 3 / 4;
+    padding: 1.5rem;
+    background: var(--primary);
+    color: var(--background);
+    font-size: clamp(2rem, 4cqw, 4rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .project-list-empty {
+    margin: 0;
+    line-height: 1.5;
+  }
+  .project-list-empty a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (min-width: 640px) {
+    .masonry {
+      columns: 2;
+    }
+  }
+  @media (min-width: 1024px) {
+    .masonry {
+      columns: 3;
+    }
+  }
+  @media (min-width: 1440px) {
+    .masonry {
+      columns: 4;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .project-card-image :global(img) {
+      transition: none;
+    }
+  }
+</style>

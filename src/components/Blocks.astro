@@ -1,0 +1,170 @@
+---
+import Hero from "./Hero.astro";
+import ImageGrid from "./ImageGrid.astro";
+import Statement from "./Statement.astro";
+import SelectedWorks from "./SelectedWorks.astro";
+import Details from "./Details.astro";
+import Contact from "./Contact.astro";
+import HeadingAlt from "./HeadingAlt.astro";
+import Footer from "./Footer.astro";
+import ProjectList from "./ProjectList.astro";
+import type { PageBlock } from "../lib/cms/types";
+
+interface Props {
+  blocks: PageBlock[];
+  pageHeading?: string;
+  fillViewport?: boolean;
+  showHeadingArrows?: boolean;
+  showHeadingAccents?: boolean;
+}
+
+const {
+  blocks,
+  pageHeading = "Portfolio",
+  fillViewport = false,
+  showHeadingArrows = true,
+  showHeadingAccents = true,
+} = Astro.props;
+
+const visibleBlocks = blocks.filter((block) => {
+  switch (block.collection) {
+    case "cristian_block_image_grid":
+      return !!(block.item.full_width_image || block.item.left_image || block.item.right_image);
+    case "cristian_block_heading_alt":
+      return !!block.item.heading?.trim();
+    case "cristian_block_statement":
+      return block.item.text !== "";
+    case "cristian_block_details":
+      return block.item.projects.length > 0;
+    default:
+      return true;
+  }
+});
+
+const labels = visibleBlocks.map((block) => {
+  switch (block.collection) {
+    case "cristian_block_hero":
+      return (
+        [block.item.first_name ?? "Cristian", block.item.last_name ?? "Gonzalez"]
+          .join(" ")
+          .trim() || "Introduction"
+      );
+    case "cristian_block_heading_alt":
+      return block.item.heading?.trim() || "Heading";
+    case "cristian_block_image_grid":
+      return "Portfolio images";
+    case "cristian_block_statement":
+      return "Introduction";
+    case "cristian_block_selected_works":
+      return (
+        [block.item.title_big ?? "Selected", block.item.title_small ?? "works"].join(" ").trim() ||
+        "Selected works"
+      );
+    case "cristian_block_details":
+      return "Details";
+    case "cristian_block_project_list":
+      return block.item.heading?.trim() || "Projects";
+    case "cristian_block_contact":
+      return "Contact details";
+    case "cristian_block_footer":
+      return block.item.heading?.trim() || "Get in touch";
+  }
+});
+
+const totals = new Map<string, number>();
+
+for (const label of labels) totals.set(label, (totals.get(label) ?? 0) + 1);
+
+const occurrences = new Map<string, number>();
+
+const headingIndex = visibleBlocks.findIndex(
+  (block) =>
+    block.collection === "cristian_block_hero" ||
+    block.collection === "cristian_block_project_list" ||
+    (block.collection === "cristian_block_heading_alt" && block.item.heading?.trim()),
+);
+---
+
+{headingIndex === -1 && <h1 class="sr-only">{pageHeading}</h1>}
+<div class:list={["blocks", { "blocks-fill": fillViewport }]}>
+  {visibleBlocks.map((block, index) => {
+    const label = labels[index];
+    const occurrence = (occurrences.get(label) ?? 0) + 1;
+    occurrences.set(label, occurrence);
+    const total = totals.get(label) ?? 1;
+    const blockLabel = total > 1 ? `${label} ${occurrence} of ${total}` : label;
+    const sharedProps = { headingId: `block-${block.id}-heading`, blockLabel };
+    const headingLevel: 1 | 2 = index === headingIndex ? 1 : 2;
+    const headingProps = { ...sharedProps, headingLevel };
+
+    switch (block.collection) {
+      case "cristian_block_hero":
+        return <Hero content={block.item} {...headingProps} />;
+
+      case "cristian_block_image_grid":
+        return <ImageGrid content={block.item} blockLabel={blockLabel} />;
+
+      case "cristian_block_statement":
+        return <Statement content={block.item} blockLabel={blockLabel} />;
+
+      case "cristian_block_selected_works":
+        return <SelectedWorks content={block.item} {...sharedProps} />;
+
+      case "cristian_block_details":
+        return <Details content={block.item} {...sharedProps} />;
+
+      case "cristian_block_project_list":
+        return <ProjectList content={block.item} {...headingProps} />;
+
+      case "cristian_block_contact":
+        return <Contact content={block.item} {...sharedProps} />;
+        
+      case "cristian_block_heading_alt":
+        return (
+          <HeadingAlt
+            content={block.item}
+            {...headingProps}
+            showArrow={showHeadingArrows}
+            showAccent={showHeadingAccents}
+          />
+        );
+
+      case "cristian_block_footer":
+        return <Footer content={block.item} {...sharedProps} />;
+    }
+  })}
+</div>
+
+<style>
+  .blocks {
+    display: grid;
+    gap: var(--block-gap);
+    padding-block-end: var(--block-gap);
+  }
+
+  .blocks-fill {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding-block-end: var(--page-gutter);
+  }
+
+  .blocks-fill > :global(.contact:last-child) {
+    flex: 1;
+  }
+
+  .blocks > :global(.hero:first-child) {
+    padding-block-start: clamp(1.5rem, calc(9.5cqw - 5.5rem), 8rem);
+  }
+
+  .blocks > :global(.heading-alt:first-child),
+  .blocks > :global(.project-list:first-child) {
+    padding-block-start: clamp(1.5rem, 3cqw, 4rem);
+  }
+
+  @media (width < 640px) {
+    .blocks > :global(.hero:first-child) {
+      padding-block-start: 3rem;
+    }
+  }
+</style>

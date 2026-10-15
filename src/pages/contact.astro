@@ -1,0 +1,17 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Blocks from "../components/Blocks.astro";
+import { getPageBlocks } from "../lib/directus";
+
+const blocks = await getPageBlocks("contact");
+---
+
+<Layout title="Contact" fillViewport>
+  <Blocks
+    blocks={blocks}
+    pageHeading="Contact"
+    fillViewport
+    showHeadingArrows={false}
+    showHeadingAccents={false}
+  />
+</Layout>

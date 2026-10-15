@@ -1,0 +1,35 @@
+---
+import type { GetStaticPaths } from "astro";
+import Layout from "../../layouts/Layout.astro";
+import ProjectDetail from "../../components/ProjectDetail.astro";
+import { getPublishedProjects } from "../../lib/directus";
+import type { ProjectDetail as ProjectContent, ProjectLink } from "../../lib/cms/types";
+
+export const getStaticPaths = (async () => {
+  const projects = await getPublishedProjects();
+  const links = projects.map(({ title, slug }) => ({ title, slug }));
+
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      previousProject: links.length > 1 ? links[(index - 1 + links.length) % links.length] : null,
+      nextProject: links.length > 1 ? links[(index + 1) % links.length] : null,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: ProjectContent;
+  previousProject: ProjectLink | null;
+  nextProject: ProjectLink | null;
+}
+
+const { project, previousProject, nextProject } = Astro.props;
+const title = project.seo_title?.trim() || project.title;
+const description = project.seo_description?.trim() || project.summary?.trim() || undefined;
+---
+
+<Layout title={title} description={description}>
+  <ProjectDetail project={project} previousProject={previousProject} nextProject={nextProject} />
+</Layout>

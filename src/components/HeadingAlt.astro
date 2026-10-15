@@ -1,0 +1,94 @@
+---
+import type { HeadingAltContent } from "../lib/cms/types";
+
+interface Props {
+  content: HeadingAltContent | null;
+  headingId?: string;
+  blockLabel?: string;
+  headingLevel?: 1 | 2;
+  showArrow?: boolean;
+  showAccent?: boolean;
+}
+
+const {
+  content,
+  headingId = "heading-alt",
+  blockLabel,
+  headingLevel = 1,
+  showArrow = true,
+  showAccent = true,
+} = Astro.props;
+
+const Heading = headingLevel === 1 ? "h1" : "h2";
+const heading = content?.heading?.trim();
+const eyebrow = content?.eyebrow?.trim();
+const accent = content?.accent?.trim();
+---
+
+{heading && (
+  <section
+    class="heading-alt text-primary"
+    data-content-block
+    tabindex="0"
+    aria-label={blockLabel}
+    aria-labelledby={blockLabel ? undefined : headingId}
+  >
+    {eyebrow && (
+      <div class="heading-alt-eyebrow font-sans uppercase">
+        <span>{eyebrow}</span>
+        {showArrow && (
+          <span class="heading-alt-arrow" aria-hidden="true">
+            ↙
+          </span>
+        )}
+      </div>
+    )}
+
+    <Heading id={headingId} class="heading-alt-title font-sans font-bold uppercase">
+      {heading}
+    </Heading>
+    
+    {showAccent && accent && <p class="heading-alt-script font-script text-secondary">{accent}</p>}
+  </section>
+)}
+
+<style>
+  .heading-alt {
+    min-width: 0;
+    margin-inline: var(--page-gutter);
+  }
+
+  .heading-alt-eyebrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-block-end: clamp(2rem, 4cqw, 5rem);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .heading-alt-arrow {
+    flex-shrink: 0;
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .heading-alt-title {
+    margin: 0;
+    font-size: var(--heading-xl);
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .heading-alt-script {
+    margin: -0.1em 0 0;
+    padding-inline-end: 0.15em;
+    font-size: clamp(2.5rem, 6.5cqw, 8rem);
+    line-height: 0.9;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+</style>

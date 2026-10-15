@@ -1,0 +1,245 @@
+---
+import { Image } from "astro:assets";
+import { getAssetUrl } from "../lib/directus";
+import type { FooterContent } from "../lib/cms/types";
+import { getContactLinks } from "../lib/links";
+
+interface Props {
+  content: FooterContent | null;
+  headingId?: string;
+  blockLabel?: string;
+}
+
+const { content, headingId = "footer-heading", blockLabel } = Astro.props;
+const heading = content?.heading ?? "Get in touch";
+const { direct, socials } = getContactLinks(content?.settings);
+---
+
+<footer
+  class="footer bg-primary text-background"
+  role="group"
+  data-content-block
+  tabindex="0"
+  aria-label={blockLabel}
+  aria-labelledby={blockLabel ? undefined : headingId}
+>
+  <div class="footer-panel">
+    <h2 id={headingId} class="footer-heading font-sans font-bold uppercase">
+      <a href="/contact" class="footer-heading-link footer-link">
+        {heading}
+      </a>
+    </h2>
+
+    <div class="footer-body font-sans font-normal">
+      <div class="footer-contact">
+        {direct.length > 0 && (
+          <address class="footer-details not-italic">
+            {direct.map(({ label, url }) => (
+              <a href={url} class="footer-link">
+                {label}
+              </a>
+            ))}
+          </address>
+        )}
+
+        {socials.length > 0 && (
+          <ul class="footer-socials" aria-label="Social links">
+            {socials.map(({ label, url }) => (
+              <li>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="footer-link footer-social-link underline underline-offset-2"
+                >
+                  {label}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div class="footer-media footer-media-small">
+        {content?.image_1 && (
+          <Image
+            class="block h-auto w-full object-cover"
+            src={getAssetUrl(content.image_1)}
+            alt={content.image_1_alt ?? ""}
+            width={228}
+            height={200}
+            loading="lazy"
+            decoding="async"
+          />
+        )}
+      </div>
+
+      <div class="footer-media footer-media-large">
+        {content?.image_2 && (
+          <Image
+            class="block h-auto w-full object-cover"
+            src={getAssetUrl(content.image_2)}
+            alt={content.image_2_alt ?? ""}
+            width={358}
+            height={336}
+            loading="lazy"
+            decoding="async"
+          />
+        )}
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-inline: var(--page-gutter);
+  }
+
+  .footer-panel {
+    padding: 2cqw 2.25cqw 5.625cqw;
+  }
+
+  .footer-heading {
+    margin: 0;
+    font-size: var(--heading-lg);
+    line-height: normal;
+  }
+
+  .footer-body {
+    display: grid;
+    grid-template-columns: minmax(0, 378fr) minmax(0, 228fr) minmax(0, 358fr);
+    gap: 6.5cqw;
+    min-height: 28.75cqw;
+    margin-inline-end: 1.5cqw;
+    font-size: clamp(0.875rem, 1.25cqw, 1.5rem);
+    line-height: normal;
+  }
+
+  .footer-contact {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    margin-inline-start: 1.375cqw;
+    overflow-wrap: anywhere;
+  }
+
+  .footer-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25cqw;
+  }
+
+  .footer-details .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+  }
+
+  .footer-heading-link {
+    display: inline-block;
+    transition: opacity var(--transition-fast);
+  }
+
+  .footer-heading-link:hover {
+    opacity: 0.8;
+  }
+
+  .footer-social-link {
+    display: inline-block;
+    min-height: 1.5rem;
+    transition: transform var(--transition-fast);
+  }
+
+  .footer-social-link:hover,
+  .footer-social-link:focus-visible {
+    transform: translateX(4px);
+    text-decoration-thickness: 2px;
+  }
+
+  .footer-socials {
+    display: flex;
+    flex-direction: column;
+    gap: 1cqw;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-details .footer-link:hover {
+    text-decoration: underline;
+  }
+
+  .footer-link:focus-visible {
+    outline: 2px solid var(--background);
+    outline-offset: 4px;
+  }
+
+  .footer-media-small {
+    margin-block-start: 4.25cqw;
+  }
+
+  .footer-media-large {
+    margin-block-start: 2.5cqw;
+  }
+
+  .footer-media-small img {
+    aspect-ratio: 228 / 200;
+  }
+
+  .footer-media-large img {
+    aspect-ratio: 358 / 336;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer-heading-link,
+    .footer-social-link {
+      transition: none;
+    }
+
+    .footer-social-link:hover,
+    .footer-social-link:focus-visible {
+      transform: none;
+    }
+  }
+
+  @media (width < 768px) {
+    .footer-panel {
+      padding: 1.5rem;
+    }
+
+    .footer-heading {
+      margin-block-end: 1.5rem;
+      font-size: clamp(1.75rem, 9cqw, 4rem);
+      line-height: 1.1;
+    }
+
+    .footer-body {
+      display: block;
+      min-height: 0;
+      margin-inline-end: 0;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .footer-contact {
+      gap: 2.5rem;
+      margin-inline-start: 0;
+    }
+
+    .footer-details {
+      gap: 0.75rem;
+    }
+
+    .footer-socials {
+      gap: 0.75rem;
+    }
+
+    .footer-media {
+      display: none;
+    }
+  }
+</style>

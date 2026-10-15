@@ -1,0 +1,439 @@
+---
+import { Image } from "astro:assets";
+import HeadingAlt from "./HeadingAlt.astro";
+import { getImageProps } from "../lib/images";
+import { getAssetUrl } from "../lib/directus";
+import type { ProjectDetail, ProjectLink } from "../lib/cms/types";
+import { getProjectUrl } from "../lib/links";
+
+interface Props {
+  project: ProjectDetail;
+  previousProject?: ProjectLink | null;
+  nextProject?: ProjectLink | null;
+}
+
+const { project, previousProject = null, nextProject = null } = Astro.props;
+const summary = project.summary?.trim();
+const body = project.body?.trim();
+const headingId = "project-heading";
+const galleryId = `project-gallery-${project.id}`;
+const galleryHelpId = `${galleryId}-help`;
+---
+
+<article class="project-detail text-primary" aria-labelledby={headingId}>
+  <HeadingAlt
+    content={{ heading: project.title, eyebrow: "Project", accent: null }}
+    headingId={headingId}
+  />
+
+  {summary && (
+    <section
+      class="project-summary project-inset font-sans"
+      data-content-block
+      tabindex="0"
+      aria-label="Project introduction"
+    >
+      <p>{summary}</p>
+    </section>
+  )}
+
+  {project.cover_image && (
+    <figure
+      class="project-cover project-inset"
+      data-content-block
+      tabindex="0"
+      aria-label="Project cover image"
+    >
+      <Image
+        class="block h-auto w-full"
+        src={getAssetUrl(project.cover_image.id)}
+        alt={project.cover_image_alt?.trim() || project.title}
+        {...getImageProps(project.cover_image, 1600)}
+        sizes="calc(100vw - 3rem)"
+        loading="eager"
+        decoding="async"
+      />
+    </figure>
+  )}
+
+  {body && (
+    <section
+      class="project-story project-inset font-sans"
+      data-content-block
+      tabindex="0"
+      aria-label="Project story"
+    >
+      <div class="project-richtext" set:html={body} />
+    </section>
+  )}
+
+  {project.gallery.length > 0 && (
+    <project-gallery class="project-gallery-wrap project-inset">
+      <div
+        id={galleryId}
+        class="project-gallery"
+        data-content-block
+        role="region"
+        aria-label={`${project.title} gallery`}
+        aria-describedby={galleryHelpId}
+        tabindex="0"
+      >
+        {project.gallery.map((image) => (
+          <Image
+            class="block h-auto w-full"
+            src={getAssetUrl(image.id)}
+            alt={image.description?.trim() || project.title}
+            {...getImageProps(image, 1600)}
+            sizes="(max-width: 767px) 100vw, 1600px"
+            loading="lazy"
+            decoding="async"
+          />
+        ))}
+      </div>
+
+      <p id={galleryHelpId} class="sr-only">
+        Use the Left and Right arrow keys to move between images. Home goes to the first image and
+        End to the last. Tab moves to the gallery buttons or the next section.
+      </p>
+
+      <div class="gallery-controls font-sans" data-gallery-controls hidden>
+        <span data-gallery-count aria-live="polite" aria-atomic="true">
+          1 / {project.gallery.length}
+        </span>
+
+        <div class="gallery-buttons">
+          <button
+            type="button"
+            data-gallery-previous
+            aria-label="Previous image"
+            aria-controls={galleryId}
+            disabled
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <path d="m15 5-7 7 7 7" />
+            </svg>
+          </button>
+
+          <button type="button" data-gallery-next aria-label="Next image" aria-controls={galleryId}>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <path d="m9 5 7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </project-gallery>
+  )}
+
+  {(previousProject || nextProject) && (
+    <nav
+      class="project-pagination project-inset font-sans"
+      data-content-block
+      tabindex="0"
+      aria-label="Project navigation"
+    >
+      {previousProject && (
+        <a href={getProjectUrl(previousProject.slug)} class="project-pagination-link" rel="prev">
+          <span class="project-pagination-label uppercase">Previous</span>
+          <span class="project-pagination-title">{previousProject.title}</span>
+        </a>
+      )}
+
+      {nextProject && (
+        <a
+          href={getProjectUrl(nextProject.slug)}
+          class="project-pagination-link project-pagination-next"
+          rel="next"
+        >
+          <span class="project-pagination-label uppercase">Next</span>
+          <span class="project-pagination-title">{nextProject.title}</span>
+        </a>
+      )}
+    </nav>
+  )}
+
+  <nav
+    class="project-bottom project-inset font-sans uppercase"
+    data-content-block
+    tabindex="0"
+    aria-label="Project links"
+  >
+    <a href="/">Back to Home</a>
+    <a href="/contact">Get in touch</a>
+  </nav>
+</article>
+
+<script src="../scripts/project-gallery.ts"></script>
+
+<style>
+  .project-detail {
+    display: grid;
+    gap: var(--block-gap);
+    padding-block: clamp(1.5rem, 3cqw, 4rem) var(--block-gap);
+  }
+
+  .project-inset {
+    min-width: 0;
+    margin-inline: var(--page-gutter);
+  }
+
+  .project-summary {
+    width: min(38rem, calc(100% - 3rem));
+    margin-block: 0;
+    justify-self: end;
+    font-size: clamp(1.25rem, 2.5cqw, 2.75rem);
+    line-height: 1.3;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .project-summary p {
+    margin: 0;
+  }
+  .project-cover {
+    margin-block: 0;
+  }
+
+  .project-story {
+    display: flex;
+    justify-content: end;
+  }
+
+  .project-richtext {
+    width: min(100%, 48rem);
+    font-size: clamp(1rem, 1.5cqw, 1.5rem);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .project-richtext :global(> :first-child) {
+    margin-block-start: 0;
+  }
+  .project-richtext :global(> :last-child) {
+    margin-block-end: 0;
+  }
+  .project-richtext :global(p) {
+    margin-block: 0 1.25em;
+  }
+
+  .project-richtext :global(h1),
+  .project-richtext :global(h2),
+  .project-richtext :global(h3),
+  .project-richtext :global(h4),
+  .project-richtext :global(h5),
+  .project-richtext :global(h6) {
+    margin-block: 1.75em 0.6em;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 1.5em;
+    line-height: 1.15;
+  }
+
+  .project-richtext :global(ul),
+  .project-richtext :global(ol) {
+    margin-block: 0 1.25em;
+    padding-inline-start: 1.5em;
+  }
+
+  .project-richtext :global(ul) {
+    list-style: disc;
+  }
+  .project-richtext :global(ol) {
+    list-style: decimal;
+  }
+  .project-richtext :global(li + li) {
+    margin-block-start: 0.4em;
+  }
+
+  .project-richtext :global(blockquote) {
+    border-inline-start: 2px solid var(--primary);
+    padding-inline-start: 1em;
+    margin-inline: 0;
+  }
+
+  .project-richtext :global(a),
+  .project-bottom a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .project-richtext :global(img),
+  .project-richtext :global(video) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .project-richtext :global(pre) {
+    overflow-x: auto;
+  }
+  .project-richtext :global(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .project-richtext :global(th),
+  .project-richtext :global(td) {
+    padding: 0.5em;
+    border: 1px solid var(--primary);
+  }
+
+  .project-gallery-wrap {
+    display: block;
+  }
+
+  .project-gallery {
+    display: flex;
+    align-items: start;
+    gap: var(--image-gap);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary) transparent;
+  }
+
+  .project-gallery-wrap[data-enhanced] .project-gallery {
+    scrollbar-width: none;
+  }
+  .project-gallery-wrap[data-enhanced] .project-gallery::-webkit-scrollbar {
+    display: none;
+  }
+
+  .project-gallery img {
+    flex: 0 0 auto;
+    min-width: 0;
+    max-width: none;
+    width: auto;
+    height: clamp(14rem, 48cqw, 38rem);
+    scroll-snap-align: center;
+  }
+
+  .project-gallery img:first-child {
+    scroll-snap-align: start;
+  }
+  .project-gallery img:last-child {
+    scroll-snap-align: end;
+  }
+
+  .gallery-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-block-start: 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .gallery-controls[hidden] {
+    display: none;
+  }
+  .gallery-buttons {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .gallery-buttons button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--primary);
+    background: transparent;
+    color: var(--primary);
+    cursor: pointer;
+  }
+  .gallery-buttons svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .gallery-buttons button:hover:not(:disabled) {
+    background: var(--primary);
+    color: var(--background);
+  }
+  .gallery-buttons button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .project-pagination {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .project-pagination-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    border: 1px solid var(--primary);
+    padding: clamp(1rem, 2cqw, 2rem);
+    transition:
+      color var(--transition-fast),
+      background var(--transition-fast);
+  }
+
+  .project-pagination-link:hover {
+    background: var(--primary);
+    color: var(--background);
+  }
+
+  .project-pagination-next {
+    grid-column: 2;
+    text-align: end;
+  }
+
+  .project-pagination-label {
+    font-size: clamp(0.875rem, 1.5cqw, 1.5rem);
+  }
+
+  .project-pagination-title {
+    overflow-wrap: anywhere;
+    font-size: clamp(0.875rem, 1.25cqw, 1.25rem);
+    line-height: 1.4;
+  }
+
+  .project-bottom {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border-block-start: 1px solid var(--primary);
+    padding-block-start: 1.5rem;
+    font-size: clamp(0.875rem, 1.25cqw, 1.25rem);
+  }
+
+  .project-bottom a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    transition: opacity var(--transition-fast);
+  }
+  .project-bottom a:hover {
+    opacity: 0.7;
+  }
+  .project-bottom a:focus-visible,
+  .project-pagination-link:focus-visible,
+  .gallery-buttons button:focus-visible,
+  .project-richtext :global(a:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-bottom a,
+    .project-pagination-link {
+      transition: none;
+    }
+  }
+</style>

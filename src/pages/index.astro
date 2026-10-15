@@ -1,0 +1,11 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Blocks from "../components/Blocks.astro";
+import { getPageBlocks } from "../lib/directus";
+
+const blocks = await getPageBlocks("home");
+---
+
+<Layout>
+  <Blocks blocks={blocks} pageHeading="Graphic design portfolio" />
+</Layout>

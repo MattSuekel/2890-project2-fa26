@@ -1,0 +1,146 @@
+---
+import { Image } from "astro:assets";
+import { getAssetUrl } from "../lib/directus";
+import type { DetailsContent } from "../lib/cms/types";
+import { getProjectUrl } from "../lib/links";
+
+interface Props {
+  content: DetailsContent | null;
+  headingId?: string;
+  blockLabel?: string;
+}
+
+const { content, headingId = "details-heading", blockLabel } = Astro.props;
+const projects = content?.projects ?? [];
+---
+
+{projects.length > 0 && (
+  <section
+    class="details text-primary"
+    data-content-block
+    tabindex="0"
+    aria-label={blockLabel}
+    aria-labelledby={blockLabel ? undefined : headingId}
+  >
+    <h2 id={headingId} class="details-heading font-sans font-bold uppercase">
+      Details
+    </h2>
+
+    <ul class="details-items">
+      {projects.map((project) => {
+        const href = getProjectUrl(project.slug);
+        const linkLabel = `Read more about ${project.title}`;
+        return (
+          <li class="details-item">
+
+            <a href={href} class="details-image" aria-label={linkLabel}>
+              <Image
+                src={getAssetUrl(project.cover_image)}
+                alt={project.cover_image_alt ?? project.title}
+                width={458}
+                height={494}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+
+            {project.summary && <p class="details-text font-sans font-normal">{project.summary}</p>}
+            <div class="details-action font-sans font-normal uppercase">
+              <a href={href} class="details-link" aria-label={linkLabel}>
+                Read more
+              </a>
+            </div>
+            
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+)}
+
+<style>
+  .details {
+    margin-inline: var(--page-gutter);
+  }
+
+  .details-heading {
+    margin: 0 0 clamp(1rem, 1.125cqw, 1.5rem);
+    font-size: var(--heading-md);
+    line-height: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .details-items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    width: 78.25%;
+    margin: 0 0 0 auto;
+    padding: 0;
+    column-gap: clamp(1rem, 2.25cqw, 3.5rem);
+    row-gap: var(--block-gap);
+    list-style: none;
+  }
+
+  .details-item {
+    min-width: 0;
+  }
+
+  .details-image,
+  .details-image img {
+    display: block;
+    width: 100%;
+  }
+
+  .details-image img {
+    height: auto;
+    aspect-ratio: 458 / 494;
+    object-fit: cover;
+  }
+
+  .details-text {
+    margin: clamp(0.75rem, 1.125cqw, 1.5rem) 0 0;
+    font-size: clamp(0.875rem, 1.25cqw, 1.5rem);
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .details-action {
+    margin-block-start: clamp(0.75rem, 1.125cqw, 1.5rem);
+    font-size: clamp(0.875rem, 1.25cqw, 1.5rem);
+    line-height: normal;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  .details-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .details-link:focus-visible,
+  a.details-image:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+  }
+
+  @media (width < 768px) {
+    .details-items {
+      width: 100%;
+    }
+  }
+
+  @media (width < 640px) {
+    .details-items {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .details-action {
+      font-size: 1rem;
+    }
+  }
+</style>
