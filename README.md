@@ -4,6 +4,12 @@ A custom web portfolio built for a graphic designer, moving his work off an outd
 
 I'll add some screenshots and links here soon.
 
+### to do:
+* add cristians content and have him update it
+* removed dummy data as we go
+* get screenshots
+* wire up contact form to go somewhere
+
 ---
 
 ## pre build
