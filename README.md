@@ -2,6 +2,8 @@
 
 A custom web portfolio built for a graphic designer, moving his work off an outdated wix site and into a setup for him.
 
+[Netlify Link](https://cristiangonzalezdesign.netlify.app/)
+
 I'll add some screenshots and links here soon.
 
 ### to do:
