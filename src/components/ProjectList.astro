@@ -48,7 +48,7 @@ const sizes =
                 {tile.project.cover_image ? (
                   <Image
                     class="block h-auto w-full"
-                    src={getAssetUrl(tile.project.cover_image.id)}
+                    src={getAssetUrl(tile.project.cover_image)}
                     alt={tile.project.cover_image_alt?.trim() || ""}
                     {...getImageProps(tile.project.cover_image, 1000, [320, 640, 1000])}
                     sizes={sizes}
@@ -70,7 +70,7 @@ const sizes =
           ) : (
             <Image
               class="block h-auto w-full"
-              src={getAssetUrl(tile.image.id)}
+              src={getAssetUrl(tile.image)}
               alt={tile.image.description?.trim() || ""}
               {...getImageProps(tile.image, 1000, [320, 640, 1000])}
               sizes={sizes}

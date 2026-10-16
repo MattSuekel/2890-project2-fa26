@@ -46,7 +46,7 @@ const galleryHelpId = `${galleryId}-help`;
     >
       <Image
         class="block h-auto w-full"
-        src={getAssetUrl(project.cover_image.id)}
+        src={getAssetUrl(project.cover_image)}
         alt={project.cover_image_alt?.trim() || project.title}
         {...getImageProps(project.cover_image, 1600)}
         sizes="calc(100vw - 3rem)"
@@ -81,7 +81,7 @@ const galleryHelpId = `${galleryId}-help`;
         {project.gallery.map((image) => (
           <Image
             class="block h-auto w-full"
-            src={getAssetUrl(image.id)}
+            src={getAssetUrl(image)}
             alt={image.description?.trim() || project.title}
             {...getImageProps(image, 1600)}
             sizes="(max-width: 767px) 100vw, 1600px"

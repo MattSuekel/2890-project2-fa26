@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { getAssetUrl } from "../lib/directus";
-import type { SelectedWorksContent } from "../lib/cms/types";
+import type { CmsFile, SelectedWorksContent } from "../lib/cms/types";
 import { getProjectUrl } from "../lib/links";
 
 interface Props {
@@ -16,20 +16,20 @@ const subtitle = content?.title_small ?? "works";
 
 const images = [
   {
-    id: content?.image_1,
+    file: content?.image_1,
     alt: content?.image_1_alt,
     project: content?.project_1,
     height: 823,
     position: "first",
   },
   {
-    id: content?.image_2,
+    file: content?.image_2,
     alt: content?.image_2_alt,
     project: content?.project_2,
     height: 511,
     position: "second",
   },
-].filter((image): image is typeof image & { id: string } => !!image.id);
+].filter((image): image is typeof image & { file: CmsFile } => !!image.file);
 ---
 
 <section
@@ -62,7 +62,7 @@ const images = [
           >
             <Image
               class="block h-auto w-full object-cover"
-              src={getAssetUrl(image.id)}
+              src={getAssetUrl(image.file)}
               alt={image.alt ?? ""}
               width={524}
               height={image.height}
