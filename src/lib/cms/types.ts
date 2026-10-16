@@ -1,8 +1,14 @@
+export interface CmsFile {
+  id: string;
+  modified_on: string | null;
+  uploaded_on: string | null;
+}
+
 export interface SiteSettings {
   site_name: string | null;
   seo_title: string | null;
   seo_description: string | null;
-  favicon: string | null;
+  favicon: CmsFile | null;
   primary_color: string | null;
   secondary_color: string | null;
   tertiary_color: string | null;
@@ -24,11 +30,11 @@ export interface HeroContent {
 }
 
 export interface ImageGridContent {
-  full_width_image: string | null;
+  full_width_image: CmsFile | null;
   full_width_image_alt: string | null;
-  left_image: string | null;
+  left_image: CmsFile | null;
   left_image_alt: string | null;
-  right_image: string | null;
+  right_image: CmsFile | null;
   right_image_alt: string | null;
 }
 
@@ -53,10 +59,10 @@ export interface SelectedWorksContent {
   title_big: string | null;
   title_small: string | null;
   text: string | null;
-  image_1: string | null;
+  image_1: CmsFile | null;
   image_1_alt: string | null;
   project_1: { slug: string | null; title: string | null } | null;
-  image_2: string | null;
+  image_2: CmsFile | null;
   image_2_alt: string | null;
   project_2: { slug: string | null; title: string | null } | null;
 }
@@ -66,12 +72,11 @@ export interface FeaturedProject {
   title: string;
   slug: string;
   summary: string | null;
-  cover_image: string;
+  cover_image: CmsFile;
   cover_image_alt: string | null;
 }
 
-export interface ProjectImage {
-  id: string;
+export interface ProjectImage extends CmsFile {
   width: number | null;
   height: number | null;
   description: string | null;
@@ -119,9 +124,9 @@ export type ContactSettings = Pick<SiteSettings, "email" | "phone" | "socials">;
 
 export interface FooterContent {
   heading: string | null;
-  image_1: string | null;
+  image_1: CmsFile | null;
   image_1_alt: string | null;
-  image_2: string | null;
+  image_2: CmsFile | null;
   image_2_alt: string | null;
   settings: ContactSettings | null;
 }

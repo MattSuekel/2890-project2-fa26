@@ -1,6 +1,7 @@
 import { blockFields } from "./cms/fields";
 import type {
   BlockCollection,
+  CmsFile,
   FeaturedProject,
   HeroContent,
   NavigationItem,
@@ -50,7 +51,7 @@ async function readDirectus(
 export async function getSiteSettings(): Promise<SiteSettings | null> {
   const data = await readDirectus(
     "cristian_settings",
-    "site_name,seo_title,seo_description,favicon,primary_color,secondary_color,tertiary_color,background_color,email,phone,socials",
+    "site_name,seo_title,seo_description,favicon.id,favicon.modified_on,favicon.uploaded_on,primary_color,secondary_color,tertiary_color,background_color,email,phone,socials",
   );
 
   if (data === null) return null;
@@ -114,7 +115,7 @@ export async function getDesignerName(): Promise<string> {
 export async function getFeaturedProjects(): Promise<FeaturedProject[]> {
   const data = await readDirectus(
     "cristian_projects",
-    "id,title,slug,summary,cover_image,cover_image_alt",
+    "id,title,slug,summary,cover_image.id,cover_image.modified_on,cover_image.uploaded_on,cover_image_alt",
     {
       filter: JSON.stringify({
         status: { _eq: "published" },
@@ -136,8 +137,8 @@ export async function getFeaturedProjects(): Promise<FeaturedProject[]> {
         typeof project.title !== "string" ||
         typeof project.slug !== "string" ||
         !project.slug ||
-        typeof project.cover_image !== "string" ||
-        !project.cover_image,
+        typeof project.cover_image?.id !== "string" ||
+        !project.cover_image.id,
     )
   ) {
     throw new Error("Directus did not return valid featured Cristian projects.");
@@ -156,6 +157,8 @@ export async function getListedProjects(): Promise<ProjectCard[]> {
       "show_on_projects",
       "cover_image_alt",
       "cover_image.id",
+      "cover_image.modified_on",
+      "cover_image.uploaded_on",
       "cover_image.width",
       "cover_image.height",
       "cover_image.description",
@@ -206,12 +209,16 @@ export async function getPublishedProjects(): Promise<ProjectDetail[]> {
       "body",
       "cover_image_alt",
       "cover_image.id",
+      "cover_image.modified_on",
+      "cover_image.uploaded_on",
       "cover_image.width",
       "cover_image.height",
       "cover_image.description",
       "gallery.id",
       "gallery.sort",
       "gallery.directus_files_id.id",
+      "gallery.directus_files_id.modified_on",
+      "gallery.directus_files_id.uploaded_on",
       "gallery.directus_files_id.width",
       "gallery.directus_files_id.height",
       "gallery.directus_files_id.description",
@@ -395,10 +402,12 @@ export async function getPageBlocks(
   return blocks;
 }
 
-export function getAssetUrl(fileId: string): string {
+export function getAssetUrl(file: CmsFile): string {
   const baseUrl = import.meta.env.DIRECTUS_URL;
   if (!baseUrl) throw new Error("Set DIRECTUS_URL to load CMS images.");
-  return `${baseUrl.replace(/\/+$/, "")}/assets/${fileId}`;
+  const url = `${baseUrl.replace(/\/+$/, "")}/assets/${file.id}`;
+  const revision = file.modified_on || file.uploaded_on;
+  return revision ? `${url}?v=${encodeURIComponent(revision)}` : url;
 }
 
 export function themeColor(value: unknown): string | undefined {
